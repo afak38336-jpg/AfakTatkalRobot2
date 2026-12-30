@@ -1,0 +1,11 @@
+मोबाइल से APK बनाने के लिए (GitHub Actions):
+
+1. GitHub पर लॉगिन/खाता बनाएं।
+2. New repository बनाएं; नाम AfakTatkalRobot रखें और Public चुनें (या Private भी चलेगा)।
+3. इस ZIP के अंदर की सभी फाइलें/फोल्डर repository की मुख्य जगह पर upload करें। .github फोल्डर भी जरूर upload करें।
+4. Repository में Actions टैब खोलें।
+5. 'Build Afak Tatkal Robot APK' workflow चुनें और Run workflow दबाएं।
+6. Build सफल होने पर workflow run खोलें। नीचे Artifacts में Afak-Tatkal-Robot-debug-apk डाउनलोड करें।
+7. ZIP artifact खोलकर app-debug.apk निकालें और Android पर इंस्टॉल करें।
+
+नोट: GitHub account/login और internet जरूरी हैं। APK debug build है। ऐप यात्रा विवरण तैयार/कॉपी करता है और IRCTC की आधिकारिक वेबसाइट खोलता है; लाइव सीट उपलब्धता या स्वतः टिकट बुकिंग नहीं करता। CAPTCHA/OTP/पेमेंट स्वयं करें।

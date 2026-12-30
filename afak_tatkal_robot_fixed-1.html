@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101820">
+<title>Afak Tatkal Robot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:18px;background:#101820;color:#f4f6f8;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+.wrap{max-width:520px;margin:auto}.head{text-align:center;padding:18px 8px 22px}.logo{font-size:42px}.head h1{margin:6px 0;font-size:25px}.head p{margin:0;color:#b8c4ce}
+.card{background:#202d39;border:1px solid #344553;border-radius:17px;padding:17px;margin:12px 0}
+label{display:block;font-size:14px;color:#c7d2db;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #506171;background:#111b24;color:#fff;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,.link{display:block;width:100%;border:0;border-radius:11px;padding:14px;margin-top:12px;background:#f2b84b;color:#18212a;font-weight:750;font-size:15px;text-align:center;text-decoration:none;cursor:pointer}
+.secondary{background:#344656;color:#fff}.notice{font-size:13px;line-height:1.6;color:#d2dbe2}
+.result{white-space:pre-wrap;background:#111b24;border-radius:10px;padding:12px;margin-top:12px;color:#dce7ef;font-size:14px;line-height:1.6;display:none;overflow-wrap:anywhere}
+#status{font-size:13px;color:#9fe0b0;margin-top:9px;min-height:20px}footer{text-align:center;color:#93a2af;font-size:12px;padding:18px 5px}
+</style>
+</head>
+<body><main class="wrap">
+<header class="head"><div class="logo">🤖</div><h1>Afak Tatkal Robot</h1><p>ट्रेन यात्रा की जानकारी तैयार करें</p></header>
+<section class="card">
+<h3>यात्रा की जानकारी</h3>
+<div class="row">
+<div><label for="from">कहाँ से (From)</label><input id="from" placeholder="जैसे NDLS"></div>
+<div><label for="to">कहाँ तक (To)</label><input id="to" placeholder="जैसे KIR"></div>
+</div>
+<label for="date">यात्रा की तारीख</label><input id="date" type="date">
+<label for="class">क्लास</label><select id="class"><option value="SL">Sleeper (SL)</option><option value="3A">AC 3 Tier (3A)</option><option value="2A">AC 2 Tier (2A)</option><option value="1A">AC First Class (1A)</option><option value="CC">Chair Car (CC)</option><option value="2S">Second Sitting (2S)</option></select>
+<label for="quota">कोटा</label><select id="quota"><option value="TQ">Tatkal</option><option value="GN">General</option></select>
+<button type="button" onclick="prepare()">यात्रा विवरण तैयार करें</button>
+<div id="result" class="result"></div><div id="status" aria-live="polite"></div>
+<button type="button" class="secondary" onclick="copyDetails()">विवरण कॉपी करें</button>
+<a class="link" href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener">IRCTC की आधिकारिक वेबसाइट खोलें</a>
+<button type="button" class="secondary" onclick="resetForm()">साफ करें</button>
+</section>
+<section class="card"><h3>जरूरी जानकारी</h3><p class="notice">यह ऐप यात्रा का विवरण तैयार और कॉपी करता है। यह लाइव सीट उपलब्धता नहीं दिखाता और अपने आप टिकट बुक नहीं करता। IRCTC पर लॉगिन, CAPTCHA, OTP और पेमेंट आप स्वयं करें।</p></section>
+<footer>Afak Tatkal Robot</footer>
+</main>
+<script>
+let details = "";
+function prepare(){
+ const f=document.getElementById('from').value.trim().toUpperCase();
+ const t=document.getElementById('to').value.trim().toUpperCase();
+ const d=document.getElementById('date').value;
+ const c=document.getElementById('class').value;
+ const q=document.getElementById('quota').value;
+ const status=document.getElementById('status');
+ if(!f||!t||!d){status.textContent='कृपया From, To और यात्रा की तारीख भरें।';return false;}
+ if(f===t){status.textContent='From और To स्टेशन अलग-अलग भरें।';return false;}
+ details = `Afak Tatkal Robot
+From: ${f}
+To: ${t}
+Date: ${d}
+Class: ${c}
+Quota: ${q}`;
+ const box=document.getElementById('result');
+ box.textContent=details;box.style.display='block';
+ status.textContent='यात्रा का विवरण तैयार हो गया है।';
+ return true;
+}
+async function copyDetails(){
+ if(!details && !prepare()) return;
+ const status=document.getElementById('status');
+ try{
+  if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(details);}
+  else{
+   const ta=document.createElement('textarea');ta.value=details;ta.style.position='fixed';ta.style.opacity='0';
+   document.body.appendChild(ta);ta.focus();ta.select();
+   const ok=document.execCommand('copy');document.body.removeChild(ta);
+   if(!ok) throw new Error('copy failed');
+  }
+  status.textContent='विवरण कॉपी हो गया।';
+ }catch(e){status.textContent='कॉपी नहीं हुआ। विवरण को दबाकर रखें और Copy चुनें।';}
+}
+function resetForm(){
+ document.getElementById('from').value='';
+ document.getElementById('to').value='';
+ document.getElementById('date').value='';
+ document.getElementById('class').value='SL';
+ document.getElementById('quota').value='TQ';
+ document.getElementById('result').style.display='none';
+ document.getElementById('status').textContent='';
+ details='';
+}
+const today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
+document.getElementById('date').min=today.toISOString().slice(0,10);
+</script></body></html>
